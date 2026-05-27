@@ -14,6 +14,31 @@ export interface ICopyPageComponentProps {
 
 const CopyPageComponent: React.FC<ICopyPageComponentProps> = (props) => {
   const [hideDialog, { toggle }] = useBoolean(true);
+  const [currentUrl, setCurrentUrl] = React.useState(window.location.href);
+  
+  // Monitor URL changes to detect mode switches
+  React.useEffect(() => {
+    const checkUrl = setInterval(() => {
+      if (window.location.href !== currentUrl) {
+        setCurrentUrl(window.location.href);
+      }
+    }, 500); // Check every 500ms
+
+    return () => clearInterval(checkUrl);
+  }, [currentUrl]);
+  
+  // Check if page is in edit mode - runs on every render
+  const isEditMode = currentUrl.indexOf('Mode=Edit') > -1 || 
+                     currentUrl.indexOf('/_layouts/15/') > -1;
+
+  console.log('CopyPageComponent - URL:', currentUrl);
+  console.log('CopyPageComponent - isEditMode:', isEditMode);
+
+  // Only show button when in edit mode
+  if (!isEditMode) {
+    return null;
+  }
+
   return (
     <div className={styles.appContainer}>
 
